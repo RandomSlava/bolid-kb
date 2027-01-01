@@ -93,6 +93,5 @@
 ---
 
 ## Как прислать результат
-- **GitHub Issues (предпочтительно):** [создать Issue](https://github.com/RandomSlava/bolid-kb/issues/new/choose) → шаблон «Правка факта / первоисточник» с пометкой **«Архив R1»**.
+- **GitHub Issues (предпочтительно):** [создать Issue](https://github.com/RandomSlava/bolid-kb/issues/new/choose) → шаблон «Правка факта / первоисточник» с пометкой **«Архив R1»** (просто вставьте таблицу с разделителем `;` без markdown-ссылок внутри ячеек).
 - **Pull Request:** правка `data/r1_audit/negoda_r1_db.csv` (новые строки в формате `;` с `video_id [ММ:СС]`).
-- **Чат:** просто таблица с разделителем `;` (без markdown-ссылок внутри ячеек).
