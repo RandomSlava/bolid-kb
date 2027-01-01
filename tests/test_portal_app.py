@@ -72,6 +72,8 @@ class TestPortalApp(unittest.TestCase):
         self.assertIn("Что уже есть и что делать прямо сейчас", labels_js.text)
         self.assertIn("Срочно нужно из роликов R1", labels_js.text)
         self.assertIn("02i8UZHIhQ4", labels_js.text)
+        self.assertIn("28/28", labels_js.text)
+        self.assertIn("data/r1_audit/COMMUNITY_TASKS.md", labels_js.text)
 
     def test_api_endpoints(self) -> None:
         health = self.client.get("/api/health")

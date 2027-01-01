@@ -66,6 +66,8 @@ class TestSsrHtmlCore(unittest.TestCase):
             "Что уже есть и что делать прямо сейчас",
             "Срочно нужно из роликов R1",
             "02i8UZHIhQ4",
+            "28/28",
+            "data/r1_audit/COMMUNITY_TASKS.md",
             "https://github.com/RandomSlava/bolid-kb/issues/new/choose",
             "Этап 3",
             "/llms.txt",
