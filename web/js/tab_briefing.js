@@ -1,7 +1,7 @@
 // Вкладка «Вводные от Игоря»: KPI, купленные якоря, запреты, хронология, цитаты и источники.
 
 import { bindContributeLinks, renderContributeGuideHtml } from "./contribute_guide.js";
-import { CONTRIBUTE_CONFIG, LABELS } from "./labels.js";
+import { CONTRIBUTE_CONFIG, LABELS, START_HERE_CONFIG } from "./labels.js";
 import { esc, renderHardwareTable, renderSources, renderStatusBadge } from "./ui_helpers.js";
 
 export function renderBriefingTab(container, portalData, state, actions) {
@@ -55,6 +55,31 @@ export function renderBriefingTab(container, portalData, state, actions) {
         <div class="kpi-val">800–900 кг</div>
         <div class="kpi-note">мечта ~700 кг</div>
       </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>${esc(START_HERE_CONFIG.title)}</h2>
+          <p class="muted small">${esc(START_HERE_CONFIG.subtitle)}</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm route-link" data-open-tab="archive_r1">${esc(START_HERE_CONFIG.r1Btn)}</button>
+          <a class="btn btn-accent btn-sm" href="${esc(START_HERE_CONFIG.primaryUrl)}" target="_blank" rel="noopener">${esc(START_HERE_CONFIG.primaryBtn)}</a>
+        </div>
+      </div>
+      <div class="contribute-grid">
+        ${START_HERE_CONFIG.todo
+          .map(
+            (item) => `
+          <div class="item-card">
+            <div><strong>${esc(item.title)}</strong></div>
+            <div class="small muted" style="margin-top:4px;">${esc(item.text)}</div>
+          </div>`
+          )
+          .join("")}
+      </div>
+      <p class="muted small" style="margin-top:10px;">${esc(START_HERE_CONFIG.have)}</p>
     </section>
 
     <section class="panel">
