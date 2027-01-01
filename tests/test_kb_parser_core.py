@@ -79,7 +79,7 @@ class TestKbParserCore(unittest.TestCase):
         self.assertEqual(stats["canon_count"], 73)
         self.assertEqual(stats["open_questions_count"], 22)
         self.assertEqual(stats["unique_sources_count"], 301)
-        self.assertGreaterEqual(stats["variants_count"], 14)
+        self.assertEqual(stats["variants_count"], 25)
 
         for sub in sub_raw["subsystems"]:
             known = set(sub.get("sources") or [])
@@ -92,13 +92,17 @@ class TestKbParserCore(unittest.TestCase):
         payload = build_portal_payload(sub_raw, dos_raw)
         self.assertGreaterEqual(len(payload["dossier"]["sources_registry"]), 12)
         self.assertGreaterEqual(len(payload["dossier"]["hardware_new"]), 10)
-        self.assertGreaterEqual(len(payload["dossier"]["hardware_r1"]), 5)
-        self.assertGreaterEqual(len(payload["dossier"]["r1_specs"]), 4)
+        self.assertGreaterEqual(len(payload["dossier"]["hardware_r1"]), 14)
+        self.assertGreaterEqual(len(payload["dossier"]["r1_specs"]), 8)
         r1_specs_blob = " ".join(
             f"{s['title']} {s['text']}" for s in payload["dossier"]["r1_specs"]
         )
-        for needle in ("320–340 кг", "1,7 g", "96 °C"):
+        for needle in ("320–340 кг", "1,7 g", "96 °C", "3,41 с", "3 571 Н·м/град"):
             self.assertIn(needle, r1_specs_blob)
+        r1_hw_blob = " ".join(
+            f"{r['name']} {r['model']} {r['specs']}" for r in payload["dossier"]["hardware_r1"]
+        )
+        self.assertIn("Hoosier", r1_hw_blob)
         self.assertGreaterEqual(len(payload["dossier"]["chronology"]), 10)
         self.assertGreaterEqual(len(payload["dossier"]["quotes"]), 20)
         self.assertGreaterEqual(len(payload["hard_rejections"]), 5)

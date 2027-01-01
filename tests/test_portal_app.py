@@ -38,6 +38,12 @@ class TestPortalApp(unittest.TestCase):
         self.assertIn("Что уже есть и что делать прямо сейчас", index_resp.text)
         self.assertIn("Срочно нужно из роликов R1", index_resp.text)
         self.assertIn("02i8UZHIhQ4", index_resp.text)
+        self.assertIn("3,41 с", index_resp.text)
+        self.assertIn("Wilwood", index_resp.text)
+        self.assertIn("Sadev SL82LW", index_resp.text)
+        self.assertIn("SKF BAH-0144A", index_resp.text)
+        self.assertIn("Dailey Engineering SP", index_resp.text)
+        self.assertIn("CP3580-2898GA", index_resp.text)
         self.assertIn("https://github.com/RandomSlava/bolid-kb/issues/new/choose", index_resp.text)
         self.assertIn('property="og:title"', index_resp.text)
         self.assertNotIn("Загрузка данных портала…", index_resp.text)
@@ -99,7 +105,7 @@ class TestPortalApp(unittest.TestCase):
         detail = self.client.get("/api/subsystems/suspension")
         self.assertEqual(detail.status_code, 200)
         self.assertEqual(detail.json()["id"], "suspension")
-        self.assertEqual(len(detail.json()["variants"]), 3)
+        self.assertEqual(len(detail.json()["variants"]), 6)
 
         missing = self.client.get("/api/subsystems/nonexistent_id")
         self.assertEqual(missing.status_code, 404)
@@ -116,6 +122,8 @@ class TestPortalApp(unittest.TestCase):
         self.assertIn("text/plain", llms_full.headers.get("content-type", ""))
         self.assertIn("charset=utf-8", llms_full.headers.get("content-type", "").lower())
         self.assertIn("OZ Racing R13", llms_full.text)
+        for needle in ("Sadev SL82LW", "SKF BAH-0144A", "Dailey Engineering SP", "CP3580-2898GA", "Wilwood", "Hoosier"):
+            self.assertIn(needle, llms_full.text)
         self.assertNotIn("<tr>", llms_full.text)
 
         spec = self.client.get("/spec.json")
