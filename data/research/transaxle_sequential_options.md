@@ -1,7 +1,7 @@
 # Секвентальные трансаксели и гибридные схемы (новый болид «Рыжик»)
 
 > [!WARNING]
-> **⚠️ Черновик ИИ-исследования (НЕ канон Игоря):** артикулы, цены, расчёты и внешние ссылки требуют ручной верификации по каталогам перед переносом в «Матрицу Игоря» (`data/subsystems.json` / `data/dossier.md`).
+> **⚠️ Черновик исследования (НЕ канон Игоря):** выполнена веб-проверка ключевых характеристик (исправлены завышенные массы Sadev, заменена неподтверждённая `Hewland CST-200` на `TMT-200`, уточнена схема `Holinger SG3`, обновлены цены `Samsonas` и `Quaife`). Окончательные цены, наличие и комплектации требуют запроса дилерам перед переносом в «Матрицу Игоря» (`data/subsystems.json` / `data/dossier.md`).
 
 **Контекст ТЗ:** среднемоторный трековый прототип `700–800 кг`, `300–700 л.с.`, длительная трековая нагрузка (не дрифт), трансаксель с диффом сзади без возвратного вала, крепление длинных задних рычагов, минимальный вес и габариты.
 
@@ -10,7 +10,7 @@
 ## Геометрический компромисс и статус Quaife
 - **Продольный трансаксель** (мотор → колокол → дифф на оси → кассета шестерён позади оси): даёт небольшой свес кассеты за осью, но в гоночных моделях корпус часто является силовым (`stressed member`) под длинные рычаги.
 - **Поперечный трансаксель** (мотор поперёк перед осью): практически убирает свес за заднюю ось, хорошо сочетается с компактным подрамником.
-- **Quaife:** популярные `QBE60G / QBE69G` (`48 кг`, от `£8,751`) — продольные `in-line` КПП **без дифференциала**; серийный трансаксель `QBE62G` (аналог ZF DS-25/2) — 5-ст. **H-pattern**, поэтому для чистого секвентала бренд выпадает.
+- **Quaife:** популярные `QBE60G / QBE69G` (`48 кг`, от `£6,929` ex-VAT у Quaife напрямую, `~£6,690–7,590` у дилеров) — продольные `in-line` КПП **без дифференциала**; серийный трансаксель `QBE62G` (аналог ZF DS-25/2, от `£12,415` ex-VAT напрямую / `~£9,292–9,295+` у дилеров) — 5-ст. **H-pattern**, поэтому для чистого секвентала бренд выпадает.
 
 *(Цены — ориентиры 2025–2026 гг. без НДС, доставки, колокола и приводов.)*
 
@@ -19,18 +19,18 @@
 | Модель | Макс. момент (Н·м) | Масса (кг) | Ориентация / свес | Крепление рычагов | Ориентир цены | Ссылка |
 |---|---:|---:|---|---|---|---|
 | `Hewland FTR / JFR` (6-ст.) | `258–325` | `36–41` | Продольный; компактный пакет | Да, силовой корпус | `£8,000–8,750` (сток/as-new); ритейл `>£18,000` | [Hewland](https://motorsport.hewland.com/browse-products/) / [Pit Lane Spares](https://www.pitlanespares.com/gearboxes-for-sale) |
-| `Hewland CST-200 / EGT-200` (6-ст.) | `750` | `67` | Продольный (GT / прототипы) | Силовой монтаж (уши) | `~£12,000–22,000` (б/у/сток) | [Pit Lane Spares](https://www.pitlanespares.com/gearboxes-for-sale) |
-| `Sadev SL75LW / SLR75-14` | `400` | `~45–50` | Продольный; дифф перед пакетом | Силовой корпус | По запросу (`~€12,000–18,000`) | [Sadev 2WD](https://www.sadev-tm.com/en/products/2-wd-products/) |
-| `Sadev SL82LW / SLR82-14` | `500` | `~50–55` | Продольный (endurance / hillclimb) | Силовой корпус | По запросу (`~€15,000–22,000`) | [Sadev 2WD](https://www.sadev-tm.com/en/products/2-wd-products/) |
-| `Sadev SL90-20 / SLR90-20` | `650–700` | `~58` (`SL90-14`) | Продольный среднемоторный | Да (версия `SLR`) | По запросу (`~€18,000–28,000`) | [Sadev 2WD](https://www.sadev-tm.com/en/products/2-wd-products/) / [R.tec](https://www.rtec.ws/en_US/sadev-sl9014) |
-| `Sadev SL924 / SL923` (6-ст.) | `650 / 1000` | `85–89` (`SL924`) | Продольный (raid/off-road) | Через подрамник | По запросу | [Sadev SL924](https://www.sadev-tm.com/en/products/2-wd-products/67-sl924-transaxle.html) |
-| `Xtrac P1152` (6-ст., LMP3) | `540` | `59` | Продольный; кассета за осью | Да, боссы под рычаги/крыло | Б/у LMP3 / по запросу | [Xtrac P1152](https://www.xtrac.com/product/p1152-longitudinal-sportscar-transaxle/) |
+| `Hewland TMT-200` (6-ст.) | Выше `FTR` (средний GT/формулы) | `49.5` | Продольный трансаксель (в базовом каталоге вместо неподтверждённой `CST-200`) | Силовой монтаж | По запросу / б/у | [Hewland](https://motorsport.hewland.com/browse-products/) / [PDS Racing](https://www.pdsracing.co.uk/) |
+| `Sadev SL75LW / SLR75-14` | `400` | `37` (с перв. валом) | Продольный; дифф перед пакетом | Силовой корпус | По запросу (`~€12,000–18,000`) | [Sadev 2WD](https://www.sadev-tm.com/en/products/2-wd-products/) |
+| `Sadev SL82LW / SLR82-14` | `500` | `42–43` (с перв. валом) | Продольный (endurance / F3 / hillclimb) | Силовой корпус | По запросу (`~€15,000–22,000`) | [Sadev 2WD](https://www.sadev-tm.com/en/products/2-wd-products/) |
+| `Sadev SL90-20 / SLR90-20` | `650` | `60` (с перв. валом) | Продольный среднемоторный | Да (версия `SLR`) | По запросу (`~€18,000–28,000`) | [Sadev 2WD](https://www.sadev-tm.com/en/products/2-wd-products/) / [R.tec](https://www.rtec.ws/en_US/sadev-sl9014) |
+| `Sadev SL924 / SL923` (6-ст.) | `650 / 1000` | `89` (`SL924`) | Продольный (raid/off-road) | Через подрамник | По запросу | [Sadev SL924](https://www.sadev-tm.com/en/products/2-wd-products/67-sl924-transaxle.html) |
+| `Xtrac P1152` (6-ст., LMP3) | `540` | `59` | Продольный; кассетный ряд за осью | Да, боссы под рычаги/крыло | Б/у LMP3 / по запросу | [Xtrac P1152](https://www.xtrac.com/product/p1152-longitudinal-sportscar-transaxle/) |
 | `Xtrac P529P/R` (6-ст., GT) | `800` | `57` (магний `RZ5`) | Поперечный; мин. свес, drop-gears | Да, площадки под рычаги | По запросу (топ GT) | [Xtrac P529](https://www.xtrac.com/product/p529p-r-transverse-gt-gearbox/) |
-| `Albins ST6-M` (6-ст.) | `1000–1100` | `~65–82` | Продольный; drop-gears, насос | Через подрамник | от `AUD 26,500` (`~€16,000+`) | [Albins PDF](https://bostonscott.squarespace.com/s/F4589-Albins-ST6-M-Servicing-and-Technical-Information.pdf) |
-| `Holinger SG3` (6-ст.) | `625` (endurance) | `~33` (сухая, база) | Поперечный 2WD; drop-gears, насос | Через подрамник | По запросу | [Holinger SG3](https://www.holinger.de/showroom/sg3) |
+| `Albins ST6-M` (6-ст.) | `1000` (пик вых. `6500`) | `~81.6` (трансп. вес) | Продольный; drop-gears, насос | Через подрамник | от `AUD 26,500` (`~€16,000+`) | [Albins PDF](https://bostonscott.squarespace.com/s/F4589-Albins-ST6-M-Servicing-and-Technical-Information.pdf) |
+| `Holinger SG3` (6-ст.) | `625` (endurance) | `33` (сухая, база) | **Оговорка:** преимущественно in-line / модульная — применимость как трансакселя уточнять у Holinger | Через подрамник | По запросу | [Holinger SG3](https://www.holinger.de/showroom/sg3) |
 | `Weddle S5 / S5D` (5-ст.) | Под мощные V8 | `~86 / ~95` (трансп.) | Продольный; избыточна для `750 кг` | Через подрамник | `$17,495 / $19,495` (б/у от `~$15,300`) | [Weddle S5](https://weddleindustries.com/products/S5-TRANS/S5-TRANS) / [S5D](https://weddleindustries.com/products/S5D-TRANS/S5D-TRANS) |
 
-*Справочно:* `Hewland NLT` (6-ст. секвентал с Mosler GT3) периодически встречается б/у около `$10,000`.
+*Справочно:* `Hewland NLT` (6-ст. секвентал с Mosler GT3) периодически встречается б/у около `$10,000`; `Hewland MLGW-200` (`700–800 Н·м`) — продольная `in-line` КПП (без диффа). Обозначение `CST-200` в базовом каталоге Hewland не подтверждено.
 
 ## 2. Гибридные схемы (донорский корпус + секвентальный кит) и OEM
 
@@ -38,13 +38,13 @@
 |---|---:|---:|---|---|---|
 | `VW 02M / 02Q / 0A8` + кит `Kotouč` (6-ст. секв.) | `800` | `49` (вес кита) | Поперечный; 3-вальная, мин. свес | По запросу (+ донорский корпус) | [Kotouč 02M/02Q](https://www.kotoucgearboxes.com/produkt/02m-02q-0a8-sequential-gearbox-13) |
 | `Audi 01E` + кит `Kotouč` (6-ст. секв.) | `1000` | `76` (вес кита) | Продольный; дифф спереди (нужна 2WD-конверсия) | По запросу | [Kotouč 01E](https://www.kotoucgearboxes.com/produkt/audi-quattro-s1-s2-01e-replacement-54) |
-| `Subaru STI` (5/6-ст. корпус) + `Samsonas` / `Kotouč R4 Plus` | `~700+` | `~55–65` (2WD) | Продольный (заглушка заднего выхода + блок. центра) | `€9,900–10,150` без НДС (кит `Samsonas`) | [Samsonas STI](https://samsonas.com/gearboxes/subaru-sti-seq-5-6-speed) / [CBS Racing](https://www.cbsracingshop.com/de/subaru-sti-56-speed-sequential-kit-to-fit-into-oem-housing-samsonas) |
+| `Subaru STI` (5/6-ст. корпус) + `Samsonas` / `Kotouč R4 Plus` | `~700+` | `~55–65` (2WD) | Продольный (заглушка заднего выхода + блок. центра) | `€6,750–10,150+` без НДС (кит `Samsonas`, от комплектации) | [Samsonas STI](https://samsonas.com/gearboxes/subaru-sti-seq-5-6-speed) / [CBS Racing](https://www.cbsracingshop.com/de/subaru-sti-56-speed-sequential-kit-to-fit-into-oem-housing-samsonas) |
 | `Porsche G50` + потроха `Albins` (**НЕ секвентал**) | `~500–650+` | `~65–70` | Продольный (перевёрнутый), дифф на оси | Донор + ГП `~$2,885–4,045` + LSD `~$1,895` | [Retro Sport G50](https://retro-sport.com/porsche-gears/porsche-g50-gears) / [MacG](https://macgracing.co.uk/product/porsche-ring-pinion-sets-g50/) |
 | `Graziano GT-ME1` (OEM R8 / Gallardo, **H-pattern**) | `750+` | `~80` (сухая) | Продольный среднемоторный; героторный насос | Зависит от б/у рынка | [Graziano Spec](https://www.scribd.com/document/463308900/Transaxle-cards-pdf) |
 
 ## Короткие выводы под ТЗ
 - **Если цель `300–450 л.с.` (минимальный вес):** б/у `Hewland FTR / JFR` (`≤325 Н·м`) или `Sadev SL75LW / SL82LW` (`400–500 Н·м`) — сразу силовые корпуса под длинные рычаги.
 - **Если цель `500–700 л.с.` (трек-ресурс):**
-  - *Продольно:* `Sadev SLR90-20` (`700 Н·м`), `Xtrac P1152` (`540 Н·м`, `59 кг`, LMP3) или `Albins ST6-M` (`1000+ Н·м`, быстрые drop-gears).
+  - *Продольно:* `Sadev SLR90-20` (`650 Н·м`, `60 кг`), `Xtrac P1152` (`540 Н·м`, `59 кг`, LMP3) или `Albins ST6-M` (`1000 Н·м`, быстрые drop-gears).
   - *Поперечно (минимум свеса):* `Xtrac P529P/R` (`800 Н·м`, `57 кг`), `Holinger SG3` (`625 Н·м`) или более бюджетный гибрид `VW 02M/02Q + Kotouč` (`800 Н·м`, кит `49 кг`) при сварном подрамнике.
 - **Чего избегать:** `Weddle S5/S5D` и `Sadev SL924` (`85–95 кг`) — избыточный инерционный балласт сзади для машины `700–800 кг`.
