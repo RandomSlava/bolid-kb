@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#0c0f14" stroke="#273142" stroke-width="2"/>
+  <!-- 4 wheels -->
+  <rect x="12" y="16" width="9" height="14" rx="3" fill="#e6ecf5"/>
+  <rect x="43" y="16" width="9" height="14" rx="3" fill="#e6ecf5"/>
+  <rect x="10" y="36" width="11" height="15" rx="3" fill="#e6ecf5"/>
+  <rect x="43" y="36" width="11" height="15" rx="3" fill="#e6ecf5"/>
+  <!-- Rear wing -->
+  <rect x="13" y="51" width="38" height="6" rx="2.5" fill="#ff6b2b"/>
+  <!-- Front wing -->
+  <rect x="16" y="7" width="32" height="6" rx="2.5" fill="#ff6b2b"/>
+  <!-- Body / nose cone + sidepods -->
+  <path d="M27 11 H37 L40 24 L43 32 L40 49 H24 L21 32 L24 24 Z" fill="#ff6b2b"/>
+  <!-- Center highlight stripe -->
+  <path d="M30 11 H34 L35 23 H29 Z" fill="#ff9a66"/>
+  <!-- Cockpit opening -->
+  <rect x="28" y="26" width="8" height="13" rx="4" fill="#0c0f14"/>
+  <!-- Driver helmet dot -->
+  <circle cx="32" cy="31" r="2.6" fill="#e6ecf5"/>
+</svg>

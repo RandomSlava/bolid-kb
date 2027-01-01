@@ -249,8 +249,37 @@ def create_app(
         )
 
     @fastapi_app.get("/favicon.ico")
-    def favicon() -> Response:
+    def favicon_ico() -> Response:
+        path = resolved_web / "favicon.ico"
+        if path.is_file():
+            return Response(
+                content=path.read_bytes(),
+                media_type="image/x-icon",
+                headers={"Cache-Control": "public, max-age=86400"},
+            )
         return Response(status_code=204, headers={"Cache-Control": "public, max-age=86400"})
+
+    @fastapi_app.get("/favicon.svg")
+    def favicon_svg() -> Response:
+        path = resolved_web / "favicon.svg"
+        if not path.is_file():
+            raise HTTPException(status_code=404, detail="favicon.svg не найден")
+        return Response(
+            content=path.read_bytes(),
+            media_type="image/svg+xml",
+            headers={"Cache-Control": "public, max-age=86400"},
+        )
+
+    @fastapi_app.get("/apple-touch-icon.png")
+    def apple_touch_icon() -> Response:
+        path = resolved_web / "apple-touch-icon.png"
+        if not path.is_file():
+            raise HTTPException(status_code=404, detail="apple-touch-icon.png не найден")
+        return Response(
+            content=path.read_bytes(),
+            media_type="image/png",
+            headers={"Cache-Control": "public, max-age=86400"},
+        )
 
     @fastapi_app.get("/")
     def serve_index() -> Response:
