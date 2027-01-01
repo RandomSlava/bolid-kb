@@ -1,0 +1,27 @@
+[Unit]
+Description=bolid-kb Web Portal MVP (FastAPI)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=bolidkb
+Group=bolidkb
+WorkingDirectory=/opt/bolid-kb
+Environment=BOLID_KB_PUBLIC_BASE_URL=https://kb.example.com
+Environment=BOLID_KB_DISABLE_DOCS=1
+Environment=BOLID_KB_TRUSTED_PROXIES=127.0.0.1,::1
+Environment=BOLID_KB_RATE_LIMIT_PER_10S=250
+ExecStart=/opt/bolid-kb/.venv/bin/uvicorn portal_app:app --app-dir /opt/bolid-kb/tools --host 127.0.0.1 --port 8076 --workers 1 --proxy-headers --forwarded-allow-ips=127.0.0.1 --limit-concurrency 64 --timeout-keep-alive 5 --backlog 128
+Restart=always
+RestartSec=3
+MemoryMax=256M
+CPUQuota=35%
+TasksMax=64
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadOnlyPaths=/opt/bolid-kb
+
+[Install]
+WantedBy=multi-user.target

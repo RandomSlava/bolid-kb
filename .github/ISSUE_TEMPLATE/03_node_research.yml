@@ -1,0 +1,47 @@
+name: "Разбор узла / даташит / чертёж / расчёт"
+description: "Инженерный разбор, каталожный даташит, расчёт или ответ на открытый вопрос по одной из 9 подсистем."
+title: "[РАЗБОР] "
+labels: ["type:research"]
+body:
+  - type: dropdown
+    id: subsystem
+    attributes:
+      label: Подсистема
+      options:
+        - "regulations_goals — Гонки, класс и регламент"
+        - "chassis — Шасси, рама / монокок и компоновка"
+        - "powertrain — Силовой агрегат и трансмиссия"
+        - "suspension — Подвеска и рулевое управление"
+        - "brakes_wheels — Тормоза, диски и шины"
+        - "aero_body — Аэродинамика и кузов"
+        - "cooling — Охлаждение и тепломенеджмент"
+        - "electronics — Электрика, ЭБУ и телеметрия"
+        - "ergonomics_safety — Эргономика и безопасность"
+    validations:
+      required: true
+  - type: dropdown
+    id: domain
+    attributes:
+      label: Инженерный домен
+      options:
+        - "CAD/3D"
+        - "Аэро/CFD"
+        - "Металл/ЧПУ"
+        - "Электрика"
+        - "Снабжение"
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Суть разбора, методика и допущения
+      description: Опишите выводы, граничные условия, единицы измерения и риски.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Ссылки на даташиты, чертежи и документацию
+      placeholder: "https://..."
+    validations:
+      required: true

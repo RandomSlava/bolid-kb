@@ -1,0 +1,29 @@
+kb.example.com {
+    @bad_method not method GET HEAD
+    header @bad_method Allow "GET, HEAD"
+    respond @bad_method 405
+
+    request_body {
+        max_size 16KB
+    }
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'self'"
+        -Server
+    }
+
+    @static path /css/* /js/*
+    header @static Cache-Control "public, max-age=300"
+
+    reverse_proxy 127.0.0.1:8076 {
+        header_up Host {host}
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-For {remote_host}
+        header_up X-Forwarded-Proto https
+    }
+    encode zstd gzip
+}

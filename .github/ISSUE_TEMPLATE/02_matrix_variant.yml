@@ -1,0 +1,52 @@
+name: "Вариант в «Матрицу Игоря» / пруф поставщика"
+description: "Предложить инженерное решение, JSON из формы черновика на портале или пруф наличия (TTL 14 дней)."
+title: "[МАТРИЦА] "
+labels: ["type:matrix"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Можно заполнить черновик прямо на вкладке **«Матрица Игоря»** на https://kb.lovesnov.ru/, нажать «Копировать JSON» и вставить ниже.
+  - type: dropdown
+    id: subsystem
+    attributes:
+      label: Подсистема
+      options:
+        - "regulations_goals — Гонки, класс и регламент"
+        - "chassis — Шасси, рама / монокок и компоновка"
+        - "powertrain — Силовой агрегат и трансмиссия"
+        - "suspension — Подвеска и рулевое управление"
+        - "brakes_wheels — Тормоза, диски и шины"
+        - "aero_body — Аэродинамика и кузов"
+        - "cooling — Охлаждение и тепломенеджмент"
+        - "electronics — Электрика, ЭБУ и телеметрия"
+        - "ergonomics_safety — Эргономика и безопасность"
+    validations:
+      required: true
+  - type: textarea
+    id: variant
+    attributes:
+      label: JSON из формы черновика или описание варианта
+      description: Укажите название, сложность (1–5), эффект (1–5), массу, бюджет, плюсы и риски.
+      placeholder: '{"title": "...", "complexity_1_5": 3, "effect_1_5": 4, "availability": "yellow", ...}'
+    validations:
+      required: true
+  - type: textarea
+    id: proofs
+    attributes:
+      label: Пруфы наличия, цены и дата проверки (TTL 14 дней)
+      description: Реальные артикулы, ссылки на поставщиков/каталоги и дата проверки.
+      placeholder: "Артикул: ... | Ссылка: https://... | Проверено: YYYY-MM-DD"
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Проверка перед отправкой
+      options:
+        - label: Вариант не нарушает запреты `[НЕЛЬЗЯ]` и совместим с купленными «якорями»
+          required: true
+        - label: Цены, массы и наличие не выдуманы — есть проверяемые источники
+          required: true
+        - label: Не содержит сырых дампов Telegram и персональных данных третьих лиц
+          required: true

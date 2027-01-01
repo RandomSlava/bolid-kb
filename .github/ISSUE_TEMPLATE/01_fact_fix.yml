@@ -1,0 +1,46 @@
+name: "Правка факта / первоисточник"
+description: "Уточнение или добавление подтверждённого факта во «Вводные от Игоря» или «Архив R1»."
+title: "[ФАКТ] "
+labels: ["type:fact"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Перед отправкой проверьте [CONTRIBUTING.md](../../CONTRIBUTING.md) и список запретов `[НЕЛЬЗЯ]` на портале https://kb.lovesnov.ru/.
+  - type: dropdown
+    id: section
+    attributes:
+      label: Раздел
+      options:
+        - "Вводные от Игоря (новый болид «Рыжик»)"
+        - "Архив R1 (старый болид «Негода R1»)"
+        - "Хронология решений / цитата / реестр источников"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Описание правки или нового факта
+      description: Что именно нужно добавить, исправить или уточнить.
+      placeholder: "Например: Уточнение массы или маркировки узла..."
+    validations:
+      required: true
+  - type: textarea
+    id: proof
+    attributes:
+      label: Первоисточник и пруф
+      description: Ссылка на видео/пост, таймкод, дата и ID сообщения (без сырых дампов чата).
+      placeholder: "https://... | таймкод 12:34 | дата YYYY-MM-DD"
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Проверка перед отправкой
+      options:
+        - label: Не нарушает категорические запреты `[НЕЛЬЗЯ]`
+          required: true
+        - label: Старый болид «Негода R1» жёстко отделён от нового болида «Рыжик»
+          required: true
+        - label: Не содержит сырых дампов Telegram и персональных данных третьих лиц
+          required: true

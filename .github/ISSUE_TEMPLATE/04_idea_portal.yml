@@ -1,0 +1,19 @@
+name: "Идея или доработка портала"
+description: "Предложение по улучшению интерфейса, SSR, ИИ-экспортов, структуры данных или документации bolid-kb."
+title: "[ИДЕЯ] "
+labels: ["type:idea"]
+body:
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Что улучшить
+      description: Конкретное описание идеи или доработки.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Польза и контекст
+      description: Какую проблему решает и для кого (участники, механики, ИИ-ассистенты).
+    validations:
+      required: false

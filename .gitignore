@@ -1,0 +1,16 @@
+# Raw & extracted Telegram exports (privacy — never commit)
+sources/telegram/*.json
+sources/telegram/ChatExport*/
+sources/telegram/messages*.html
+sources/telegram/igor_*.md
+sources/telegram/chunks/
+sources/telegram/digests/
+
+# Python / OS / local env
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.env
+Thumbs.db
+.DS_Store

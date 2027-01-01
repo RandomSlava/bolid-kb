@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Портал bolid-kb (актуальная база)
+    url: https://kb.lovesnov.ru/
+    about: Актуальная база знаний, Архив R1, Матрица Игоря и ИИ-экспорты (/llms.txt, /spec.json, /SKILL.md).

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>bolid-kb // Открытое КБ нового болида Игоря Негоды</title>
+  <meta name="description" content="Открытое КБ нового болида Игоря Негоды («Рыжик»): подтверждённые факты, купленные узлы, запреты, дерево из 9 подсистем, Матрица Игоря и экспорты для ИИ (/llms.txt, /spec.json, /SKILL.md).">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="bolid-kb // Открытое КБ нового болида Игоря Негоды">
+  <meta property="og:description" content="Подтверждённые факты, купленные якоря, дерево узлов, Матрица Игоря и ИИ-экспорты (/llms.txt, /spec.json, /SKILL.md).">
+  <meta property="og:url" content="https://kb.lovesnov.ru/">
+  <link rel="alternate" type="text/plain" title="LLMs context" href="/llms.txt">
+  <link rel="alternate" type="text/plain" title="LLMs full context" href="/llms-full.txt">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div>
+          <div class="brand-title">bolid-kb <span class="muted">// Рыжик</span></div>
+          <div class="brand-sub" id="header-meta">Загрузка базы знаний…</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-ghost" id="open-contribute-modal">
+          Как прислать вклад
+        </button>
+        <button type="button" class="btn btn-accent" id="open-ai-modal">
+          ИИ-контекст (llms.txt / spec.json / SKILL.md)
+        </button>
+      </div>
+    </div>
+    <nav class="tabs" aria-label="Разделы портала">
+      <button type="button" class="tab-btn active" data-tab="briefing">Вводные от Игоря</button>
+      <button type="button" class="tab-btn" data-tab="archive_r1">Архив R1</button>
+      <button type="button" class="tab-btn" data-tab="subsystems">Дерево узлов</button>
+      <button type="button" class="tab-btn" data-tab="matrix">Матрица Игоря</button>
+    </nav>
+  </header>
+
+  <main id="app-main" class="container">
+    <div class="panel loading-box">Загрузка данных портала…</div>
+  </main>
+
+  <dialog id="ai-modal" class="modal">
+    <div class="modal-head">
+      <div>
+        <h2>Экспорт контекста для ИИ</h2>
+        <p class="muted small">Подключите актуальную базу нового болида к любому ИИ-чату.</p>
+      </div>
+      <button type="button" class="btn btn-ghost" data-close-modal="ai-modal" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="modal-tabs">
+      <button type="button" class="pill active" data-ai-tab="llms">llms.txt</button>
+      <button type="button" class="pill" data-ai-tab="llms_full">llms-full.txt</button>
+      <button type="button" class="pill" data-ai-tab="spec">spec.json</button>
+      <button type="button" class="pill" data-ai-tab="skill">SKILL.md</button>
+    </div>
+    <div class="modal-toolbar">
+      <a id="ai-direct-link" class="btn btn-ghost btn-sm" href="/llms.txt" target="_blank" rel="noopener">Открыть URL</a>
+      <button type="button" class="btn btn-ghost btn-sm" id="ai-copy-btn">Копировать</button>
+      <button type="button" class="btn btn-accent btn-sm" id="ai-download-btn">Скачать файл</button>
+    </div>
+    <pre id="ai-preview" class="code-box">Загрузка…</pre>
+  </dialog>
+
+  <dialog id="variant-modal" class="modal">
+    <div class="modal-head">
+      <div>
+        <h2>Предложить вариант (локальный черновик)</h2>
+        <p class="muted small">Сохраняется в localStorage браузера; канон data/subsystems.json не изменяется.</p>
+      </div>
+      <button type="button" class="btn btn-ghost" data-close-modal="variant-modal" aria-label="Закрыть">✕</button>
+    </div>
+    <form id="variant-form" class="form-grid">
+      <label class="field">
+        <span>Подсистема</span>
+        <select name="subsystem_id" id="vf-subsystem" required></select>
+      </label>
+      <label class="field">
+        <span>Доступность</span>
+        <select name="availability" id="vf-availability">
+          <option value="yellow">Под заказ (yellow)</option>
+          <option value="green">В наличии с пруфом (green)</option>
+          <option value="red">Дефицит / кастом (red)</option>
+        </select>
+      </label>
+      <label class="field field-full">
+        <span>Название решения</span>
+        <input type="text" name="title" placeholder="Например: Конический подшипниковый узел..." required>
+      </label>
+      <label class="field">
+        <span>Сложность (1–5)</span>
+        <input type="number" name="complexity_1_5" min="1" max="5" value="3" required>
+      </label>
+      <label class="field">
+        <span>Эффект (1–5)</span>
+        <input type="number" name="effect_1_5" min="1" max="5" value="4" required>
+      </label>
+      <label class="field">
+        <span>Масса, кг (необязательно)</span>
+        <input type="number" name="mass_kg" step="0.1" min="0" placeholder="null">
+      </label>
+      <label class="field">
+        <span>Бюджет, ₽ (необязательно)</span>
+        <input type="number" name="budget_rub" step="100" min="0" placeholder="null">
+      </label>
+      <label class="field field-full">
+        <span>Метка статуса</span>
+        <input type="text" name="status_label" value="Черновик сообщества">
+      </label>
+      <label class="field field-full">
+        <span>Обоснование, плюсы, риски</span>
+        <textarea name="notes" rows="3" placeholder="Совместимость с AP Racing CP9440 / BRAID R18, риски и расчёт..."></textarea>
+      </label>
+      <label class="field field-full">
+        <span>Источник / ссылка на пруф (через запятую)</span>
+        <input type="text" name="sources" placeholder="например: [видео 01], ссылка на каталог">
+      </label>
+      <div class="form-actions field-full">
+        <button type="button" class="btn btn-ghost" data-close-modal="variant-modal">Отмена</button>
+        <button type="submit" class="btn btn-accent">Сохранить черновик</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="contribute-modal" class="modal">
+    <div class="modal-head">
+      <div>
+        <h2>Куда и как присылать вклад</h2>
+        <p class="muted small">Маршрутизация правок, замеров, разборов и вариантов по разделам портала.</p>
+      </div>
+      <button type="button" class="btn btn-ghost" data-close-modal="contribute-modal" aria-label="Закрыть">✕</button>
+    </div>
+    <div id="contribute-modal-body"></div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
