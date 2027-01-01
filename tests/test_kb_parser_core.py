@@ -103,6 +103,8 @@ class TestKbParserCore(unittest.TestCase):
             f"{r['name']} {r['model']} {r['specs']}" for r in payload["dossier"]["hardware_r1"]
         )
         self.assertIn("Hoosier", r1_hw_blob)
+        self.assertIn("NEW DIFFER", r1_hw_blob)
+        self.assertIn("TAS510", r1_hw_blob)
         self.assertGreaterEqual(len(payload["dossier"]["chronology"]), 10)
         self.assertGreaterEqual(len(payload["dossier"]["quotes"]), 20)
         self.assertGreaterEqual(len(payload["hard_rejections"]), 5)
