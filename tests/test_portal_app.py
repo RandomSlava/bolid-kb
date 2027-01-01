@@ -36,6 +36,8 @@ class TestPortalApp(unittest.TestCase):
         self.assertIn("Архив R1", index_resp.text)
         self.assertIn("Куда и как присылать вклад", index_resp.text)
         self.assertIn("Что уже есть и что делать прямо сейчас", index_resp.text)
+        self.assertIn("Срочно нужно из роликов R1", index_resp.text)
+        self.assertIn("02i8UZHIhQ4", index_resp.text)
         self.assertIn("https://github.com/RandomSlava/bolid-kb/issues/new/choose", index_resp.text)
         self.assertIn('property="og:title"', index_resp.text)
         self.assertNotIn("Загрузка данных портала…", index_resp.text)
@@ -68,6 +70,8 @@ class TestPortalApp(unittest.TestCase):
         self.assertIn("javascript", labels_js.headers.get("content-type", ""))
         self.assertIn("https://github.com/RandomSlava/bolid-kb/issues/new/choose", labels_js.text)
         self.assertIn("Что уже есть и что делать прямо сейчас", labels_js.text)
+        self.assertIn("Срочно нужно из роликов R1", labels_js.text)
+        self.assertIn("02i8UZHIhQ4", labels_js.text)
 
     def test_api_endpoints(self) -> None:
         health = self.client.get("/api/health")

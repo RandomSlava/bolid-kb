@@ -64,6 +64,8 @@ class TestSsrHtmlCore(unittest.TestCase):
             "1,7 g",
             "Куда и как присылать вклад",
             "Что уже есть и что делать прямо сейчас",
+            "Срочно нужно из роликов R1",
+            "02i8UZHIhQ4",
             "https://github.com/RandomSlava/bolid-kb/issues/new/choose",
             "Этап 3",
             "/llms.txt",
