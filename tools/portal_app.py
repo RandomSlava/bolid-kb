@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import argparse
 import ipaddress
+import json
 import os
 import sys
+import threading
 from pathlib import Path
 from typing import Any
 
@@ -26,6 +28,12 @@ from ai_exports_core import (  # noqa: E402
 )
 from portal_cache import PortalDataCache  # noqa: E402
 from rate_limit_core import SlidingWindowRateLimiter  # noqa: E402
+from research_core import list_research_docs, register_research_routes  # noqa: E402
+from ssr_html_core import (  # noqa: E402
+    compute_r1_csv_stats,
+    render_ssr_index_html,
+    resolve_portal_copy,
+)
 
 _DEFAULT_TRUSTED_PROXIES = "127.0.0.1,::1,172.18.0.0/16"
 _DEFAULT_RATE_LIMIT_PER_10S = 80
@@ -98,6 +106,35 @@ def _client_ip(request: Request, trusted_nets: tuple[IPNetwork, ...]) -> str:
     return peer
 
 
+def _make_copy_provider(data_dir: Path, web_dir: Path, cache: PortalDataCache) -> Any:
+    copy_path, csv_path, idx_path = data_dir / "portal_copy.json", data_dir / "r1_audit" / "negoda_r1_db.csv", web_dir / "index.html"
+    lock, state = threading.Lock(), {"stamp": None, "bundle": None}
+
+    def get_bundle() -> dict[str, Any]:
+        base = cache.get_bundle()
+        c_st = copy_path.stat() if copy_path.is_file() else None
+        r_st = csv_path.stat() if csv_path.is_file() else None
+        i_st = idx_path.stat() if idx_path.is_file() else None
+        stamp = (id(base), c_st.st_mtime_ns if c_st else 0, r_st.st_mtime_ns if r_st else 0, i_st.st_mtime_ns if i_st else 0)
+        with lock:
+            if state["bundle"] is not None and state["stamp"] == stamp:
+                return state["bundle"]
+            copy_raw = json.loads(copy_path.read_text(encoding="utf-8")) if c_st else {}
+            r1_stats = compute_r1_csv_stats(csv_path.read_text(encoding="utf-8-sig")) if r_st else {}
+            resolved = resolve_portal_copy(copy_raw, kb_stats=base["payload"].get("stats"), r1_stats=r1_stats) if copy_raw else {}
+            payload = {**base["payload"], "portal_copy": resolved, "r1_audit_stats": r1_stats, "research_docs": list_research_docs(data_dir / "research")}
+            idx_bytes = render_ssr_index_html(idx_path.read_text(encoding="utf-8"), payload).encode("utf-8") if i_st else None
+            bundle = {
+                "portal_bytes": json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8"),
+                "copy_bytes": json.dumps({"portal_copy": resolved, "r1_audit_stats": r1_stats}, ensure_ascii=False, separators=(",", ":")).encode("utf-8"),
+                "index_bytes": idx_bytes,
+            }
+            state["stamp"], state["bundle"] = stamp, bundle
+            return bundle
+
+    return get_bundle
+
+
 def create_app(
     data_dir: Path | None = None,
     web_dir: Path | None = None,
@@ -110,6 +147,7 @@ def create_app(
     resolved_data = (data_dir or PROJECT_ROOT / "data").resolve()
     resolved_web = (web_dir or PROJECT_ROOT / "web").resolve()
     cache = PortalDataCache(resolved_data, web_dir=resolved_web)
+    get_copy_bundle = _make_copy_provider(resolved_data, resolved_web, cache)
     resolved_rate_limit = (
         rate_limit_per_10s
         if rate_limit_per_10s is not None
@@ -165,11 +203,11 @@ def create_app(
 
     @fastapi_app.get("/api/portal")
     def api_portal() -> Response:
-        return Response(
-            content=cache.get_bundle()["portal_bytes"],
-            media_type="application/json; charset=utf-8",
-            headers=_CACHE_HEADER_API,
-        )
+        return Response(content=get_copy_bundle()["portal_bytes"], media_type="application/json; charset=utf-8", headers=_CACHE_HEADER_API)
+
+    @fastapi_app.get("/data/portal_copy.json")
+    def data_portal_copy() -> Response:
+        return Response(content=get_copy_bundle()["copy_bytes"], media_type="application/json; charset=utf-8", headers=_CACHE_HEADER_API)
 
     @fastapi_app.get("/api/subsystems")
     def api_subsystems() -> Response:
@@ -283,14 +321,10 @@ def create_app(
 
     @fastapi_app.get("/")
     def serve_index() -> Response:
-        index_bytes = cache.get_bundle()["index_bytes"]
+        index_bytes = get_copy_bundle()["index_bytes"]
         if index_bytes is None:
             raise HTTPException(status_code=404, detail="web/index.html не найден")
-        return Response(
-            content=index_bytes,
-            media_type="text/html; charset=utf-8",
-            headers={"Cache-Control": "public, max-age=60"},
-        )
+        return Response(content=index_bytes, media_type="text/html; charset=utf-8", headers=_CACHE_HEADER_API)
 
     css_dir = resolved_web / "css"
     js_dir = resolved_web / "js"
@@ -299,6 +333,7 @@ def create_app(
     if js_dir.is_dir():
         fastapi_app.mount("/js", StaticFiles(directory=str(js_dir)), name="js")
 
+    register_research_routes(fastapi_app, resolved_data / "research", _CACHE_HEADER_API)
     return fastapi_app
 
 

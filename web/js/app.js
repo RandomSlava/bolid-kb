@@ -2,7 +2,7 @@
 
 import { initAiModal } from "./ai_modal.js";
 import { initContributeModal } from "./contribute_guide.js";
-import { LABELS } from "./labels.js";
+import { applyPortalCopy, LABELS } from "./labels.js";
 import { buildVariantJson } from "./matrix_core.js";
 import { renderArchiveR1Tab } from "./tab_archive_r1.js";
 import { renderBriefingTab } from "./tab_briefing.js";
@@ -74,6 +74,7 @@ async function start() {
     const resp = await fetch("/api/portal");
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     portalData = await resp.json();
+    applyPortalCopy(portalData.portal_copy);
   } catch (err) {
     main.innerHTML = `<div class="panel">Ошибка загрузки <code>/api/portal</code>: ${esc(err.message)}</div>`;
     return;

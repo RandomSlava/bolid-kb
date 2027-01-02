@@ -15,8 +15,10 @@ if str(TOOLS_DIR) not in sys.path:
 from kb_parser_core import build_portal_payload  # noqa: E402
 from ssr_html_core import (  # noqa: E402
     SSR_PLACEHOLDER,
+    compute_r1_csv_stats,
     render_ssr_index_html,
     render_ssr_main_html,
+    resolve_portal_copy,
 )
 
 
@@ -41,7 +43,11 @@ class TestSsrHtmlCore(unittest.TestCase):
         sub_raw = json.loads((PROJECT_ROOT / "data" / "subsystems.json").read_text(encoding="utf-8"))
         dos_raw = (PROJECT_ROOT / "data" / "dossier.md").read_text(encoding="utf-8")
         template = (PROJECT_ROOT / "web" / "index.html").read_text(encoding="utf-8")
+        copy_raw = json.loads((PROJECT_ROOT / "data" / "portal_copy.json").read_text(encoding="utf-8"))
+        csv_raw = (PROJECT_ROOT / "data" / "r1_audit" / "negoda_r1_db.csv").read_text(encoding="utf-8-sig")
         payload = build_portal_payload(sub_raw, dos_raw)
+        r1_stats = compute_r1_csv_stats(csv_raw)
+        payload["portal_copy"] = resolve_portal_copy(copy_raw, kb_stats=payload["stats"], r1_stats=r1_stats)
 
         main_html = render_ssr_main_html(payload)
         full_html = render_ssr_index_html(template, payload)
@@ -67,6 +73,8 @@ class TestSsrHtmlCore(unittest.TestCase):
             "Срочно нужно из роликов R1",
             "02i8UZHIhQ4",
             "28/28",
+            "1 030 строк",
+            "разделять «Кадр» и «Со слов»",
             "data/r1_audit/COMMUNITY_TASKS.md",
             "https://github.com/RandomSlava/bolid-kb/issues/new/choose",
             "Этап 3",
@@ -76,6 +84,9 @@ class TestSsrHtmlCore(unittest.TestCase):
         ):
             self.assertIn(needle, main_html)
             self.assertIn(needle, full_html)
+
+        self.assertNotIn("TAS510, 02i8UZHIhQ4", main_html)
+        self.assertNotIn("[ВИДНО В КАДРЕ]", main_html)
 
         self.assertIn('data-tab="archive_r1"', full_html)
         self.assertIn('id="open-contribute-modal"', full_html)

@@ -49,6 +49,7 @@ class TestPortalApp(unittest.TestCase):
         self.assertIn('href="/favicon.svg"', index_resp.text)
         self.assertIn('href="/favicon.ico"', index_resp.text)
         self.assertIn('href="/apple-touch-icon.png"', index_resp.text)
+        self.assertIn("1 030 строк", index_resp.text)
         self.assertNotIn("Загрузка данных портала…", index_resp.text)
 
         robots = self.client.get("/robots.txt")
@@ -82,6 +83,10 @@ class TestPortalApp(unittest.TestCase):
         self.assertIn("Срочно нужно из роликов R1", labels_js.text)
         self.assertIn("02i8UZHIhQ4", labels_js.text)
         self.assertIn("28/28", labels_js.text)
+        self.assertIn("1 030 строк", labels_js.text)
+        self.assertIn("разделять «Кадр» и «Со слов»", labels_js.text)
+        self.assertNotIn("TAS510, 02i8UZHIhQ4", labels_js.text)
+        self.assertNotIn("[ВИДНО В КАДРЕ]", labels_js.text)
         self.assertIn("data/r1_audit/COMMUNITY_TASKS.md", labels_js.text)
 
     def test_api_endpoints(self) -> None:
@@ -100,6 +105,15 @@ class TestPortalApp(unittest.TestCase):
         self.assertEqual(data["stats"]["status_counts"]["ОРИЕНТИР"], 14)
         self.assertEqual(data["stats"]["status_counts"]["РАЗМЫШЛЕНИЕ"], 3)
         self.assertEqual(data["stats"]["scope_counts"]["r1_lesson"], 14)
+        self.assertIn("portal_copy", data)
+        self.assertEqual(data["r1_audit_stats"]["total"], 1030)
+        self.assertEqual(data["r1_audit_stats"]["val_q"], 85)
+
+        copy_resp = self.client.get("/data/portal_copy.json")
+        self.assertEqual(copy_resp.status_code, 200)
+        copy_json = copy_resp.json()
+        self.assertEqual(copy_json["r1_audit_stats"]["total"], 1030)
+        self.assertIn("1 030 строк", copy_json["portal_copy"]["start_here"]["have"])
 
         subs = self.client.get("/api/subsystems")
         self.assertEqual(subs.status_code, 200)

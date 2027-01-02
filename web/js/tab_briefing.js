@@ -12,6 +12,7 @@ export function renderBriefingTab(container, portalData, state, actions) {
   const chronology = dossier.chronology || [];
   const quotes = dossier.quotes || [];
   const registry = dossier.sources_registry || [];
+  const researchDocs = portalData.research_docs || [];
 
   const q = (state.briefingSearch || "").trim().toLowerCase();
   const statusFilter = state.briefingHwStatus || "all";
@@ -144,6 +145,26 @@ export function renderBriefingTab(container, portalData, state, actions) {
           <div class="quote-item">
             <div>«${esc(qt.text)}»</div>
             <div class="src-list"><span class="src-tag">${esc(qt.source)}</span></div>
+          </div>`
+          )
+          .join("")}
+      </div>
+    </details>
+
+    <details class="panel">
+      <summary>Инженерные справки и расчёты (${researchDocs.length}) — внешние файлы, не грузят ИИ-контекст</summary>
+      <div class="card-list">
+        ${researchDocs
+          .map(
+            (doc) => `
+          <div class="item-card">
+            <div><strong>${esc(doc.title)}</strong></div>
+            <div class="small muted" style="margin:4px 0 8px;"><code>${esc(doc.filename)}</code> · ${esc(doc.size_kb)} КБ</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <a class="btn btn-accent btn-sm" href="${esc(doc.url)}">Читать на сайте</a>
+              <a class="btn btn-sm" href="${esc(doc.raw_url)}">.md</a>
+              <a class="btn btn-sm" href="${esc(doc.github_url)}" target="_blank" rel="noopener">GitHub</a>
+            </div>
           </div>`
           )
           .join("")}

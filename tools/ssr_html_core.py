@@ -1,16 +1,139 @@
-"""Чистый SSR-рендерер HTML для ИИ-ботов и первого кадра (stdlib, без I/O)."""
+"""Чистый SSR-рендерер HTML и резолвер текстов портала (stdlib, без I/O)."""
 
 from __future__ import annotations
 
+import csv
+import io
+import re
 from html import escape
 from typing import Any
 
 SSR_PLACEHOLDER = '<div class="panel loading-box">Загрузка данных портала…</div>'
 _HEADER_META_PLACEHOLDER = '<div class="brand-sub" id="header-meta">Загрузка базы знаний…</div>'
+_SAFE_URL_RE = re.compile(r"^https?://", re.IGNORECASE)
+_TOKEN_RE = re.compile(r"\{([a-zA-Z0-9_]+)\}")
 
 
 def _esc(value: Any) -> str:
     return escape(str(value if value is not None else ""), quote=True)
+
+
+def format_ru_int(value: int) -> str:
+    """Форматирует целое число с обычным пробелом между разрядами (1 040)."""
+    return f"{int(value):,}".replace(",", " ")
+
+
+def ru_plural(value: int, one: str, few: str, many: str) -> str:
+    """Выбирает форму русского существительного для целого числа."""
+    n = abs(int(value)) % 100
+    if 11 <= n <= 19:
+        return many
+    tail = n % 10
+    if tail == 1:
+        return one
+    if 2 <= tail <= 4:
+        return few
+    return many
+
+
+def compute_r1_csv_stats(csv_text: str) -> dict[str, int]:
+    """Считает актуальные счётчики строк по содержимому negoda_r1_db.csv (без I/O)."""
+    cleaned = csv_text.lstrip("\ufeff")
+    if not cleaned.strip():
+        return {"total": 0, "no_data": 0, "estimates": 0, "val_q": 0, "any_q": 0, "frame": 0, "speech": 0}
+    reader = csv.reader(io.StringIO(cleaned), delimiter=";")
+    next(reader, None)  # заголовок
+    total = no_data = estimates = val_q = any_q = frame = speech = 0
+    for row in reader:
+        if not any(cell.strip() for cell in row):
+            continue
+        total += 1
+        rel = row[3].strip() if len(row) > 3 else ""
+        if rel == "Нет данных":
+            no_data += 1
+        elif rel == "Оценка":
+            estimates += 1
+        elif rel == "Кадр":
+            frame += 1
+        elif rel == "Со слов":
+            speech += 1
+        if len(row) > 2 and "?" in row[2]:
+            val_q += 1
+        if any("?" in cell for cell in row):
+            any_q += 1
+    return {
+        "total": total,
+        "no_data": no_data,
+        "estimates": estimates,
+        "val_q": val_q,
+        "any_q": any_q,
+        "frame": frame,
+        "speech": speech,
+    }
+
+
+def _build_template_vars(
+    kb_stats: dict[str, Any] | None = None,
+    r1_stats: dict[str, int] | None = None,
+) -> dict[str, str]:
+    kb = kb_stats or {}
+    r1 = r1_stats or {}
+    r1_rows = int(r1.get("total", 0))
+    r1_est = int(r1.get("estimates", 0))
+    r1_nd = int(r1.get("no_data", 0))
+    r1_vq = int(r1.get("val_q", 0))
+    r1_aq = int(r1.get("any_q", 0))
+    return {
+        "subsystems_count": format_ru_int(int(kb.get("subsystems_count", 0))),
+        "canon_count": format_ru_int(int(kb.get("canon_count", 0))),
+        "open_questions_count": format_ru_int(int(kb.get("open_questions_count", 0))),
+        "variants_count": format_ru_int(int(kb.get("variants_count", 0))),
+        "unique_sources_count": format_ru_int(int(kb.get("unique_sources_count", 0))),
+        "r1_rows": format_ru_int(r1_rows),
+        "r1_rows_word": ru_plural(r1_rows, "строка", "строки", "строк"),
+        "r1_estimates": format_ru_int(r1_est),
+        "r1_estimates_word": ru_plural(r1_est, "оценку", "оценки", "оценок"),
+        "r1_no_data": format_ru_int(r1_nd),
+        "r1_no_data_word": ru_plural(r1_nd, "заглушку", "заглушки", "заглушек"),
+        "r1_val_q": format_ru_int(r1_vq),
+        "r1_val_q_word": ru_plural(r1_vq, "строки", "строк", "строк"),
+        "r1_any_q": format_ru_int(r1_aq),
+    }
+
+
+def _interpolate_obj(value: Any, mapping: dict[str, str]) -> Any:
+    if isinstance(value, str):
+        return _TOKEN_RE.sub(lambda m: mapping.get(m.group(1), m.group(0)), value)
+    if isinstance(value, list):
+        return [_interpolate_obj(item, mapping) for item in value]
+    if isinstance(value, dict):
+        return {k: _interpolate_obj(v, mapping) for k, v in value.items()}
+    return value
+
+
+def resolve_portal_copy(
+    copy_raw: dict[str, Any],
+    kb_stats: dict[str, Any] | None = None,
+    r1_stats: dict[str, int] | None = None,
+) -> dict[str, Any]:
+    """Подставляет живые счётчики КБ и R1 в структуру portal_copy.json."""
+    mapping = _build_template_vars(kb_stats=kb_stats, r1_stats=r1_stats)
+    return _interpolate_obj(copy_raw, mapping)
+
+
+def _linkify_text(text: str, ssr_links: dict[str, str]) -> str:
+    """Экранирует текст и превращает известные токены в безопасные ссылки <a>."""
+    safe_pairs = [
+        (token, url)
+        for token, url in sorted(ssr_links.items(), key=lambda kv: -len(kv[0]))
+        if token and isinstance(url, str) and _SAFE_URL_RE.match(url.strip())
+    ]
+    if not safe_pairs:
+        return _esc(text)
+    escaped_map = {_esc(tok): url.strip() for tok, url in safe_pairs}
+    pattern = re.compile("|".join(re.escape(tok) for tok in escaped_map))
+    escaped_text = _esc(text)
+    return pattern.sub(lambda m: f'<a href="{_esc(escaped_map[m.group(0)])}">{m.group(0)}</a>', escaped_text)
 
 
 def _render_sources(sources: list[str] | None) -> str:
@@ -68,37 +191,57 @@ def _render_r1_specs(items: list[dict[str, Any]]) -> str:
     )
 
 
-def _render_contribute_ssr() -> str:
-    return (
-        '<section class="panel">'
-        "<h2>Что уже есть и что делать прямо сейчас</h2>"
-        "<p>Сначала собираем подтверждённые факты по R1 и новому болиду, потом — расчёты и модели.</p>"
-        "<ul>"
-        "<li><strong>1. Срочно нужно из роликов R1 (остатки аудита видео):</strong> аудит 28/28 видео R1 в режиме «кадр + речь» завершён — 1 040 фактов в "
-        '<a href="https://github.com/RandomSlava/bolid-kb/blob/main/data/r1_audit/negoda_r1_db.csv">data/r1_audit/negoda_r1_db.csv</a> '
-        "(подтверждены кадром Dragy 0–100 3.41s / 1/4 11.60s, прижим 295 кг @ 174 км/ч с крыльями и 140 кг @ 180 км/ч без крыльев, титр массы 330 кг + 80 кг пилот, Hoosier R25B, LSD NEW DIFFER 4964→3440 г, Wilwood + balance bar, TAS510, 02i8UZHIhQ4, выхлоп 4-2-1, насос Yamaha, карбоновые диски и титан ВТ-8). "
-        "Остались точечные пробелы (кадр весов болида, Ø/толщина Proma и Ø ГТЦ, донор/шлицы полуосей и рейки, жёсткость пружин, база/колея, вес крыльев) и проверка строк со знаком «?» — список и промпты в "
-        '<a href="https://github.com/RandomSlava/bolid-kb/blob/main/data/r1_audit/COMMUNITY_TASKS.md">data/r1_audit/COMMUNITY_TASKS.md</a>. '
-        "Разделять [ВИДНО В КАДРЕ] и [СКАЗАНО ГОЛОСОМ].</li>"
-        "<li><strong>2. Статус по 3D-модели R1 и формату вклада:</strong> 3D-модель R1 с нуля перерисовывать не нужно — Игорь планирует сам скомпоновать и выложить её в общий доступ (#248436). Готовим к ней точную текстовую спецификацию по узлам из видео. Новые факты, замеры, чертежи, расчёты и варианты матрицы присылайте через "
-        '<a href="https://github.com/RandomSlava/bolid-kb/issues/new/choose">GitHub Issues</a> или Pull Request (авторство и история правок сохраняются). Для самого Игоря на базе этого собираются короткие текстовые выжимки (он не переходит по ссылкам и не любит лички, #248492).</li>'
-        "<li><strong>3. Открытые запросы по новому болиду («Рыжик»):</strong> первичные расчёты по ступичному узлу (Al–Ti–сталь + SKF/Kaydon), секвентальным трансакселям (Kotouč/Samsonas/Gearset, #248528/#248537) и роторам Ø330×28 мм + сухому картеру уже сведены в data/research/ и «Матрицу Игоря». Сейчас особенно нужны: пруфы наличия и цен поставщиков в РФ, подбор ШРУСов/приводов под ~700 л.с., тормозные колодки и необходимость ABS, охлаждение тормозов (воздух vs вода), открытые фото/чертежи ходовой LMP1–LMP3/BR-03, ЭБУ/телеметрия и 3D-сканер ≤ 0,2 мм. Мотор пока на паузе — допустимо снижение планки до ~300+ л.с. без «100 кг блоков управления» (#248448, #248462).</li>"
-        "</ul>"
-        "</section>"
-        '<section class="panel">'
-        "<h2>Куда и как присылать вклад</h2>"
-        "<ul>"
-        "<li><strong>Вводные от Игоря:</strong> правки фактов, первоисточники, купленные «якоря», запреты [НЕЛЬЗЯ], хронология.</li>"
-        "<li><strong>Архив R1:</strong> железо, замеры, история ремонта, уроки r1_lesson и открытые вопросы старого болида R1.</li>"
-        "<li><strong>Дерево узлов:</strong> инженерные разборы, каталожные даташиты, чертежи, расчёты и ответы на вопросы по 9 узлам.</li>"
-        "<li><strong>Матрица Игоря:</strong> готовые инженерные варианты (JSON из формы черновика) и пруфы поставщиков (TTL 14 дней).</li>"
-        "<li><strong>Этап 3: 3D и симуляции (в плане):</strong> файлы STEP / DXF / GLB и архивы FEA/CFD (будущее хранилище 250 ГБ).</li>"
-        "</ul>"
-        '<p>Канал отправки: '
-        '<a href="https://github.com/RandomSlava/bolid-kb/issues/new/choose">GitHub Issues</a> · '
-        '<a href="https://github.com/RandomSlava/bolid-kb">Репозиторий bolid-kb</a></p>'
-        "</section>"
-    )
+def _render_contribute_ssr(portal_copy: dict[str, Any] | None) -> str:
+    if not portal_copy:
+        return ""
+    start_here = portal_copy.get("start_here") or {}
+    contribute = portal_copy.get("contribute") or {}
+    ssr_links = portal_copy.get("ssr_links") or {}
+    parts: list[str] = []
+
+    if start_here:
+        todo_html = "".join(
+            f"<li><strong>{_esc(item.get('title', ''))}:</strong> "
+            f"{_linkify_text(str(item.get('text', '')), ssr_links)}</li>"
+            for item in (start_here.get("todo") or [])
+        )
+        have_html = (
+            f"<p>{_esc(start_here['have'])}</p>"
+            if start_here.get("have")
+            else ""
+        )
+        parts.append(
+            '<section class="panel">'
+            f"<h2>{_esc(start_here.get('title', ''))}</h2>"
+            f"<p>{_esc(start_here.get('subtitle', ''))}</p>"
+            f"<ul>{todo_html}</ul>"
+            f"{have_html}"
+            "</section>"
+        )
+
+    if contribute:
+        routes_html = "".join(
+            f"<li><strong>{_esc(r.get('title', ''))}:</strong> {_esc(r.get('what', ''))}</li>"
+            for r in (contribute.get("routes") or [])
+        )
+        ch = contribute.get("channel") or {}
+        ch_url = str(ch.get("url") or "").strip()
+        repo_url = str(ch.get("repoUrl") or "").strip()
+        links_list = []
+        if _SAFE_URL_RE.match(ch_url):
+            links_list.append(f'<a href="{_esc(ch_url)}">GitHub Issues</a>')
+        if _SAFE_URL_RE.match(repo_url):
+            links_list.append(f'<a href="{_esc(repo_url)}">{_esc(ch.get("repoLabel") or "Репозиторий")}</a>')
+        footer = f'<p>Канал отправки: {" · ".join(links_list)}</p>' if links_list else ""
+        parts.append(
+            '<section class="panel">'
+            f"<h2>{_esc(contribute.get('title', ''))}</h2>"
+            f"<ul>{routes_html}</ul>"
+            f"{footer}"
+            "</section>"
+        )
+
+    return "".join(parts)
 
 
 def render_ssr_main_html(portal_data: dict[str, Any]) -> str:
@@ -133,7 +276,7 @@ def render_ssr_main_html(portal_data: dict[str, Any]) -> str:
             "Справочное железо старого болида R1 — НЕ путать с новым болидом",
         ),
         _render_r1_specs(dossier.get("r1_specs") or []),
-        _render_contribute_ssr(),
+        _render_contribute_ssr(portal_data.get("portal_copy")),
     ]
 
     if rejections:

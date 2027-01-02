@@ -79,7 +79,7 @@ class TestKbParserCore(unittest.TestCase):
         self.assertEqual(stats["canon_count"], 73)
         self.assertEqual(stats["open_questions_count"], 22)
         self.assertEqual(stats["unique_sources_count"], 301)
-        self.assertEqual(stats["variants_count"], 31)
+        self.assertEqual(stats["variants_count"], 32)
 
         for sub in sub_raw["subsystems"]:
             known = set(sub.get("sources") or [])
