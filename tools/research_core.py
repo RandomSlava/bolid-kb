@@ -13,8 +13,14 @@ from fastapi.responses import Response
 _GITHUB_RESEARCH_BASE = "https://github.com/RandomSlava/bolid-kb/blob/main/data/research"
 _PRIORITY_DOCS = ("hub_bearing_rf_guide.md",)
 _VALID_NAME_RE = re.compile(r"^[a-zA-Z0-9_-]+(\.md)?$")
+_ALERT_MARKER_RE = re.compile(r"^\[!(?:NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]$")
 _INLINE_TOKEN_RE = re.compile(
-    r"(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\(https?://[^\s)]+\)|https?://[^\s<>\")]+)"
+    r"(\\\*"
+    r"|`[^`]+`"
+    r"|\*\*(?:\\\*|[^*\n]|\*(?!\*))+?\*\*"
+    r"|\[[^\]]+\]\((?:https?://(?:[^\s()]+|\([^\s()]*\))+|\./[a-zA-Z0-9_-]+\.md)\)"
+    r"|https?://(?:[^\s<>\"()]+|\([^\s<>\"()]*\))+"
+    r"|(?<!\*)\*(?!\s|\*)(?:\\\*|`[^`\n]+`|\*\*[^*\n]+?\*\*|[^*\n])+?(?<!\s)\*(?!\*))"
 )
 _TABLE_SEP_RE = re.compile(r"^\|?[\s:\-|]+\|?$")
 
@@ -69,27 +75,36 @@ def resolve_research_file(research_dir: Path, name: str) -> tuple[Path, bool] | 
     return candidate, is_raw_md
 
 
-def _format_inline(raw_text: str) -> str:
+def _format_inline(raw_text: str, depth: int = 0) -> str:
+    if depth > 3:
+        return html.escape(raw_text)
     parts: list[str] = []
     pos = 0
     for match in _INLINE_TOKEN_RE.finditer(raw_text):
         if match.start() > pos:
             parts.append(html.escape(raw_text[pos : match.start()]))
         token = match.group(0)
-        if token.startswith("`") and token.endswith("`"):
+        if token == r"\*":
+            parts.append("*")
+        elif token.startswith("`") and token.endswith("`"):
             parts.append(f"<code>{html.escape(token[1:-1])}</code>")
-        elif token.startswith("**") and token.endswith("**"):
-            parts.append(f"<strong>{html.escape(token[2:-2])}</strong>")
+        elif token.startswith("**") and token.endswith("**") and len(token) > 4:
+            parts.append(f"<strong>{_format_inline(token[2:-2], depth + 1)}</strong>")
         elif token.startswith("["):
             split_idx = token.index("](")
             label = token[1:split_idx]
             href = token[split_idx + 2 : -1]
-            safe_href = html.escape(href, quote=True)
-            safe_label = html.escape(label)
-            parts.append(
-                f'<a href="{safe_href}" target="_blank" rel="noopener noreferrer">{safe_label}</a>'
-            )
-        else:
+            inner_label = _format_inline(label, depth + 1)
+            if href.startswith("./") and href.endswith(".md"):
+                slug = href[2:-3]
+                safe_href = html.escape(f"/research/{slug}", quote=True)
+                parts.append(f'<a href="{safe_href}">{inner_label}</a>')
+            else:
+                safe_href = html.escape(href, quote=True)
+                parts.append(
+                    f'<a href="{safe_href}" target="_blank" rel="noopener noreferrer">{inner_label}</a>'
+                )
+        elif token.startswith(("http://", "https://")):
             href = token.rstrip(".,;:")
             trail = token[len(href) :]
             safe_href = html.escape(href, quote=True)
@@ -97,6 +112,10 @@ def _format_inline(raw_text: str) -> str:
                 f'<a href="{safe_href}" target="_blank" rel="noopener noreferrer">{html.escape(href)}</a>'
                 f"{html.escape(trail)}"
             )
+        elif token.startswith("*") and token.endswith("*") and len(token) > 2:
+            parts.append(f"<em>{_format_inline(token[1:-1], depth + 1)}</em>")
+        else:
+            parts.append(html.escape(token))
         pos = match.end()
     if pos < len(raw_text):
         parts.append(html.escape(raw_text[pos:]))
@@ -152,9 +171,14 @@ def render_markdown_to_html(md_text: str) -> str:
         if stripped.startswith("> "):
             quote_lines: list[str] = []
             while i < total and lines[i].strip().startswith("> "):
-                quote_lines.append(_format_inline(lines[i].strip()[2:].strip()))
+                qline = lines[i].strip()[2:].strip()
+                if not quote_lines and _ALERT_MARKER_RE.match(qline):
+                    i += 1
+                    continue
+                quote_lines.append(_format_inline(qline))
                 i += 1
-            out.append(f"<blockquote>{'<br>'.join(quote_lines)}</blockquote>")
+            if quote_lines:
+                out.append(f"<blockquote>{'<br>'.join(quote_lines)}</blockquote>")
             continue
         if "|" in stripped and i + 1 < total and _TABLE_SEP_RE.match(lines[i + 1].strip()) and "-" in lines[i + 1]:
             headers = _split_table_row(stripped)

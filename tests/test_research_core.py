@@ -64,6 +64,41 @@ class TestResearchCore(unittest.TestCase):
         self.assertIn('href="https://example.com/x"', rendered)
         self.assertIn("<table>", rendered)
 
+    def test_render_markdown_handles_nested_code_parens_relative_links_and_alerts(self) -> None:
+        sample = (
+            "> [!WARNING]\n"
+            "> **Текст**\n\n"
+            "**`32012 X`** и [Ozon `SKF`](https://example.com/a_(b))\n\n"
+            "См. [guide](./hub_bearing_rf_guide.md).\n\n"
+            "*\\*Потери **`32011X`**.*"
+        )
+        rendered = render_markdown_to_html(sample)
+        self.assertIn("<blockquote><strong>Текст</strong></blockquote>", rendered)
+        self.assertNotIn("[!WARNING]", rendered)
+        self.assertIn("<strong><code>32012 X</code></strong>", rendered)
+        self.assertIn('href="https://example.com/a_(b)"', rendered)
+        self.assertIn("<code>SKF</code></a>", rendered)
+        self.assertIn('<a href="/research/hub_bearing_rf_guide">guide</a>', rendered)
+        self.assertIn("<em>*Потери <strong><code>32011X</code></strong>.</em>", rendered)
+
+    def test_all_research_docs_render_without_leaked_markdown(self) -> None:
+        import re
+
+        alert_markers = ("[!WARNING]", "[!CAUTION]", "[!NOTE]", "[!TIP]", "[!IMPORTANT]")
+        for path in sorted(self.research_dir.glob("*.md")):
+            md_text = path.read_text(encoding="utf-8")
+            rendered = render_markdown_to_html(md_text)
+            stripped = re.sub(r"<pre><code>.*?</code></pre>", "", rendered, flags=re.DOTALL)
+            for marker in alert_markers:
+                self.assertNotIn(marker, stripped, f"Найден необработанный {marker} в {path.name}")
+            self.assertNotIn("`", stripped, f"Найден сырой бэктик в HTML {path.name}")
+            self.assertNotIn("./hub_bearing_rf_guide.md", stripped, f"Не переписана относительная ссылка в {path.name}")
+            if path.name == "r2_e_axle_tabless_review.md":
+                self.assertIn(
+                    "https://openinverter.org/wiki/Tesla_Model_S/X_Small_Drive_Unit_(%22SDU%22)",
+                    stripped,
+                )
+
     def test_research_routes_and_ai_exports_stay_lean(self) -> None:
         idx = self.client.get("/research")
         self.assertEqual(idx.status_code, 200)
