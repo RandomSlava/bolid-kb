@@ -70,7 +70,9 @@ class TestSsrHtmlCore(unittest.TestCase):
             "1,7 g",
             "Куда и как присылать вклад",
             "Что уже есть и что делать прямо сейчас",
-            "Срочно нужно из роликов R1",
+            "Аудит роликов R1 (остатки и перепроверка)",
+            "Перепроверка всей собранной информации",
+            "требует перепроверки",
             "02i8UZHIhQ4",
             "28/28",
             "1 030 строк",
@@ -85,6 +87,8 @@ class TestSsrHtmlCore(unittest.TestCase):
             self.assertIn(needle, main_html)
             self.assertIn(needle, full_html)
 
+        self.assertNotIn("Срочно нужно из роликов R1", main_html)
+        self.assertNotIn("Срочно нужно из роликов R1", full_html)
         self.assertNotIn("TAS510, 02i8UZHIhQ4", main_html)
         self.assertNotIn("[ВИДНО В КАДРЕ]", main_html)
 
